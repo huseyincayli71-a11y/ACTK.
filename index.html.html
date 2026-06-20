@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animus Core // Genetik DNA Veri Tabanı</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght=600;800;900&family=Orbitron:wght=400;600;800;900&family=Poppins:wght=300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --animus-dark-bg: #0b0e11;       
+            --animus-panel-bg: #14191f;     
+            --animus-red: #ff3838;          
+            --animus-blue: #00a8ff;         
+            --animus-white: #ffffff;        
+            --animus-text-light: #f5f6fa;   
+            --animus-text-gray: #a4b0be;    
+            --animus-border: #2f3640;       
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--animus-dark-bg);
+            
+            /* ========================================================================= */
+            /* 🖼️ ARKA PLAN FOTOĞRAFINI DEĞİŞTİRME ALANI                                   */
+            /* Klasöründeki resmin adı neyse aşağıdaki 'arkaplan.jpg' yerine onu yaz.      */
+            /* ========================================================================= */
+            background-image: linear-gradient(to top, rgba(0, 168, 255, 0.2) 0%, rgba(11, 14, 17, 0.7) 50%, rgba(255, 56, 56, 0.2) 100%), 
+                              url('https://cdn.wallpapersafari.com/77/8/YqWk7C.jpg'); /* <-- BURAYA RESMİNİN ADINI YAZ */
+            
+            background-size: cover;          
+            background-position: center;     
+            background-repeat: no-repeat;    
+            background-attachment: fixed;   
+            
+            color: var(--animus-text-light);
+            font-family: 'Poppins', sans-serif;
+            padding: 2rem 1rem;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animus Siber Hücre Izgarası */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(255, 255, 255, 0.01) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255, 255, 255, 0.01) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 4rem;
+            border-bottom: 2px solid rgba(255, 56, 56, 0.3);
+            padding-bottom: 2rem;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+            position: relative;
+            z-index: 5;
+            backdrop-filter: blur(5px); 
+            background: rgba(11, 14, 17, 0.6);
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
+
+        header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 2.4rem;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            color: var(--animus-white);
+            text-shadow: 0 0 15px rgba(255, 56, 56, 0.4);
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            color: var(--animus-blue);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            font-weight: 600;
+            text-shadow: 0 0 8px rgba(0, 168, 255, 0.3);
+        }
+
+        .news-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 5;
+        }
+
+        .news-card {
+            background: rgba(20, 25, 31, 0.85); 
+            backdrop-filter: blur(10px);
+            border-radius: 6px;
+            border-left: 5px solid var(--animus-blue);
+            border-top: 1px solid var(--animus-border);
+            border-right: 1px solid var(--animus-border);
+            border-bottom: 1px solid var(--animus-border);
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @media (min-width: 992px) {
+            .news-card { flex-direction: row; }
+        }
+
+        .news-card:hover {
+            transform: translateY(-4px) scale(1.01);
+            border-left-color: var(--animus-red);
+            box-shadow: 0 25px 50px rgba(255, 56, 56, 0.25);
+            background: rgba(20, 25, 31, 0.95);
+        }
+
+        .image-box {
+            width: 100%;
+            height: 280px;
+            overflow: hidden;
+            background: #101419;
+            border-bottom: 1px solid var(--animus-border);
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        @media (min-width: 992px) {
+            .image-box {
+                width: 280px;
+                height: 100%;
+                border-bottom: none;
+                border-right: 1px solid var(--animus-border);
+            }
+        }
+
+        .image-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            filter: saturate(70%) contrast(110%) brightness(85%);
+            transition: transform 0.6s ease, filter 0.6s ease;
+        }
+
+        .news-card:hover .image-box img {
+            transform: scale(1.05);
+            filter: saturate(100%) contrast(105%) brightness(100%);
+        }
+
+        .card-body {
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .card-badge {
+            background: var(--animus-red);
+            color: var(--animus-white);
+            padding: 0.3rem 0.8rem;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 0.7rem;
+            margin-bottom: 1rem;
+            align-self: flex-start;
+            letter-spacing: 1.5px;
+            border-radius: 3px;
+            box-shadow: 0 0 10px rgba(255, 56, 56, 0.3);
+        }
+
+        .font-rank { 
+            font-family: 'Orbitron', sans-serif; 
+            font-weight: 700; 
+            font-size: 0.85rem; 
+            color: var(--animus-blue); 
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .font-name { 
+            font-family: 'Cinzel', serif; 
+            font-weight: 800; 
+            font-size: 1.9rem; 
+            margin: 0.3rem 0 0.5rem 0; 
+            letter-spacing: 1px; 
+            color: var(--animus-white);
+        }
+
+        .sync-info-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            color: var(--animus-red);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 0.4rem;
+            font-weight: 700;
+        }
+
+        .sync-info-text {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 400;
+            font-size: 0.85rem;
+            line-height: 1.55;
+            color: var(--animus-text-light);
+            background: rgba(255, 56, 56, 0.1);
+            border-left: 3px solid var(--animus-red);
+            padding: 0.6rem 1rem;
+            margin-bottom: 1rem;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .article-text {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 400;
+            line-height: 1.65;
+            font-size: 0.9rem;
+            color: var(--animus-text-gray);
+            text-align: justify;
+        }
+
+        .click-hint {
+            margin-top: auto;
+            padding-top: 1.2rem;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            color: var(--animus-blue);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            text-align: right;
+            font-weight: bold;
+        }
+
+        .inactive-card {
+            border-left: 5px solid var(--animus-red) !important;
+            border-color: rgba(255, 56, 56, 0.4);
+        }
+        .inactive-card .font-rank, .inactive-card .sync-info-title {
+            color: var(--animus-red) !important;
+            text-shadow: 0 0 8px rgba(255, 56, 56, 0.3);
+        }
+
+        .security-threat-box {
+            background: #110405;
+            border: 2px solid var(--animus-red);
+            border-radius: 4px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .threat-title {
+            background: var(--animus-red);
+            color: var(--animus-white);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 1.1rem;
+            padding: 0.6rem;
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+            border-radius: 3px;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .threat-desc {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            color: #ff7675;
+            font-weight: bold;
+            line-height: 1.6;
+        }
+
+        .crypto-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            align-items: center;
+            margin-top: 1rem;
+        }
+
+        .crypto-input {
+            width: 100%;
+            max-width: 300px;
+            padding: 0.8rem;
+            background: #1a222b;
+            border: 1px solid var(--animus-border);
+            border-radius: 4px;
+            font-family: 'Orbitron', sans-serif;
+            text-align: center;
+            font-size: 1.3rem;
+            letter-spacing: 6px;
+            color: var(--animus-white);
+            outline: none;
+        }
+
+        .crypto-submit-btn {
+            background: var(--animus-red);
+            color: white;
+            border: none;
+            padding: 0.7rem 2.5rem;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(7, 9, 12, 0.96);
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+
+        .modal-box {
+            background: var(--animus-panel-bg);
+            border: 2px solid var(--animus-blue);
+            max-width: 850px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 6px;
+            position: relative;
+        }
+
+        .modal-character-hero {
+            width: 100%;
+            height: 340px;
+            overflow: hidden;
+            border-bottom: 2px solid var(--animus-border);
+        }
+
+        .modal-character-hero img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(90%);
+        }
+
+        .modal-quote-container {
+            padding: 1.5rem 2rem;
+            background: #11161c;
+            border-bottom: 1px solid var(--animus-border);
+            text-align: center;
+        }
+
+        .modal-quote-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.7rem;
+            color: var(--animus-blue);
+            letter-spacing: 2px;
+            margin-bottom: 0.4rem;
+        }
+
+        .modal-quote-text {
+            font-family: 'Cinzel', serif;
+            font-size: 1.25rem;
+            font-style: italic;
+            color: var(--animus-white);
+        }
+
+        .modal-content-split {
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .modal-content-split { grid-template-columns: 290px 1fr; }
+        }
+
+        .modal-sidebar-info {
+            border-bottom: 1px solid var(--animus-border);
+            padding-bottom: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .modal-sidebar-info {
+                border-right: 1px solid var(--animus-border);
+                padding-right: 1.5rem;
+                border-bottom: none;
+                padding-bottom: 0;
+            }
+        }
+
+        .modal-title-sync { font-family: 'Orbitron', sans-serif; font-size: 0.7rem; color: var(--animus-blue); letter-spacing: 2px; margin-bottom: 0.4rem; }
+        .modal-badge-slot { display: inline-block; background: var(--animus-red); color: var(--animus-white); font-family: 'Orbitron', sans-serif; font-size: 0.7rem; padding: 0.3rem 0.6rem; font-weight: bold; border-radius: 3px; }
+        .modal-character-profile-name { font-family: 'Orbitron', sans-serif; font-size: 0.75rem; color: var(--animus-text-gray); text-transform: uppercase; margin-top: 0.5rem;}
+        .modal-character-profile-val { font-family: 'Cinzel', serif; font-size: 1.15rem; color: var(--animus-white); font-weight: bold; margin-bottom: 0.4rem; }
+        
+        .lore-container {
+            background: rgba(0, 168, 255, 0.03);
+            border: 1px solid rgba(0, 168, 255, 0.15);
+            padding: 0.8rem;
+            border-radius: 4px;
+            margin-top: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .lore-title { font-family: 'Orbitron', sans-serif; font-size: 0.65rem; color: var(--animus-blue); text-transform: uppercase; }
+        .lore-text { font-family: 'Poppins', sans-serif; font-size: 0.78rem; color: #bdc3c7; text-align: justify; }
+
+        .secure-message-container {
+            background: rgba(255, 56, 56, 0.03);
+            border: 1px dashed rgba(255, 56, 56, 0.4);
+            padding: 0.8rem;
+            border-radius: 4px;
+            margin-top: 0.8rem;
+            cursor: pointer;
+        }
+        .secure-msg-title { font-family: 'Orbitron', sans-serif; font-size: 0.65rem; color: var(--animus-red); text-transform: uppercase; }
+        .secure-msg-body { font-family: 'Poppins', sans-serif; font-size: 0.75rem; color: #e74c3c; }
+        .secure-msg-decrypted { color: #f5f6fa !important; text-align: justify; white-space: pre-line; }
+        .secure-msg-item { border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.8rem; margin-bottom: 0.8rem; }
+        .secure-msg-item:last-child { border-bottom: none; }
+        .secure-msg-date { font-family: 'Orbitron', sans-serif; font-size: 0.7rem; color: var(--animus-blue); margin-top: 0.5rem; display: block; }
+
+        .modal-body-text { font-family: 'Poppins', sans-serif; font-size: 0.93rem; line-height: 1.75; color: var(--animus-text-gray); text-align: justify; white-space: pre-line; }
+        
+        .close-modal-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: #1e252f;
+            border: 1px solid var(--animus-border);
+            color: var(--animus-white);
+            font-size: 1.8rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1030;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========================================================================= -->
+    <!-- 🎵 ARKA PLAN MÜZİĞİ ALANI                                                 -->
+    <!-- Klasöründeki müziğin adı neyse 'src="muzik.mp3"' kısmına tam adını yaz.   -->
+    <!-- ========================================================================= -->
+<audio id="animusBgMusic" src="https://archive.org/download/assassins-creed-2-soundtrack-ezios-family/03%20-%20Ezio%27s%20Family.mp3" loop></audio>
+
+
+    <!-- ========================================================================= -->
+    <!-- 🔊 KARTLARA TIKLANDIĞINDA ÇALACAK SES EFEKTİ                              -->
+    <!-- Klasöründeki ses efektinin adı neyse 'src="efekt.mp3"' kısmına onu yaz.   -->
+    <!-- ========================================================================= -->
+    <audio id="animusBgMusic" src="https://archive.org/download/assassins-creed-2-soundtrack-ezios-family/03%20-%20Ezio%27s%20Family.mp3" loop></audio>
+
+    <header>
+        <h1>ANIMUS INDUSTRIES // CORE DATABASE</h1>
+        <p>Ekip DNA Senkronizasyon Matrisi // Karartılmış Sürüm 2.0</p>
+    </header>
+
+    <div class="news-grid">
+
+        <!-- SIRA 1: PONÇİK (SHAY PATRICK CORMAC) -->
+        <div class="news-card clickable-sync-card" 
+             data-name="Ponçik" data-order="1" data-arketip="Shay Patrick Cormac"
+             data-hero="https://p4.wallpaperbetter.com/wallpaper/74/4/39/assassin-s-creed-rogue-assassin-s-creed-wallpaper-preview.jpg"
+             data-quote='\"Kendi şansımı kendim yaratırım.\"' data-badge="SIRA // 01"
+             data-lore="Yedi Yıl Savaşı döneminde Kuzey Amerika'da faaliyet gösteren İrlanda asıllı suikastçıdır. Kardeşliğin masum insanları tehlikeye atan antik eser arayışlarına karşı isyan ederek Tapınakçılara katılmış bir avcıdır."
+             data-text="Eşleşen Karakter Analizi: Shay Patrick Cormac Özellikleri & Ponçik Senkronu\n\nShay Patrick Cormac, Suikastçı düzeninin körü körüne inandığı dogmaları sorgulayan, madalyonun diğer yüzünü gören, inanılmaz keskin, stratejik bir zekaya và anlık hazırcevaplılığa sahip bir karakterdir. Ponçik'in bir olaya sadece düz bakmayıp arkasındaki gizli anlamları ve uzun senaryoları çıkarabilen o analitik zihni Shay'in bu sorgulayıcı yapısıyla tam olarak örtüşüyor.\n\nPonçik, ciddi konuları dahi yüksek mizahi zekasıyla harmanlayarak satır aralarında müthiş mantıklı tespitler sunar. Tıpkı Shay'in Kardeşlik'ten ayrılıp kendi doğrularının peşinden gitmesi gibi, Ponçik de sürü psikolojisine kapılmaz, herkesin gözden kaçırdığı bağlantıları anında fark eder.">
+            <div class="image-box"><img src="https://wallpapercave.com/wp/wp7252459.jpg" alt="Shay Cormac"></div>
+            <div class="card-body">
+                <span class="card-badge">SIRA // 01</span>
+                <div class="font-rank">PROJE KODU: SHAY PATRICK CORMAC</div>
+                <div class="font-name">Ponçik</div>
+                <div class="sync-info-title">// KARAKTER EŞLEŞME ANALİZİ</div>
+                <div class="sync-info-text">Keskin zeka, sorgulama ve hazırcevaplılık uyumu. Shay Cormac gibi olayların arkasındaki alternatif ihtimalleri görebilen analitik zihin yapısı.</div>
+                <div class="article-text">Zihnindeki motoru hiç durdurmayan, hazırlıksız yakalansa bile kelimeleri hızla toparlayıp anlık zekice cevaplar üreten bir entelektüel...</div>
+                <div class="click-hint">// Detaylı Animus Analizini Aç</div>
+            </div>
+        </div>
+
+        <!-- SIRA 2: KÜNEFE HANIM (LAYLA HASSAN) -->
+        <div class="news-card clickable-sync-card" 
+             data-name="Künefe Hanım" data-order="2" data-arketip="Layla Hassan"
+             data-hero="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqSu36L-7MxG3SVHxCfathyd_51VQ_7fsUKg&s"
+             data-quote='\"Animus benim kurallarımla çalışacak, onların değil. Gerçeği ne pahasına olursa olsun bulacağım.\"' data-badge="SIRA // 02"
+             data-lore="Eski Abstergo çalışanı olan Mısırlı bir bilgisayar mühendisidir. Kendi geliştirdiği modifikasyonlarla Animus'un geçmişe erişim sınırlarını yıkmış modern çağdaki suikastçı hücresinin teknik lideri olmuştur."
+             data-text="Eşleşen Karakter Analizi: Layla Hassan Özellikleri & Künefe Hanım Senkronu\n\nLayla Hassan, Abstergo'nun en yetenekli ama kuralları sürekli çiğneyen, psikolojik üstünlük kurmayı seven, manipülatif zekası yüksek ve sistemin açıklarını bularak dengeleri sarsan dahi bir Animus yazılımcısıdır. Künefe Hanım'ın olaylara insanların düz baktığı yerden değil, gerilim oluşturabilecek ve açık yakalayabilecek pencerelerden bakan yapısı Layla ile kusursuz uyuşuyor.\n\nKünefe Hanım, doğrudan fiziksel güç veya gürültü kullanmak yerine, insanların hassasiyetlerini ve hatalarını fark etme konusunda üstün bir psikolojik gözleme sahiptir. Tıpkı Layla'nın tüm Abstergo ağını tek bir taşınabilir Animus ile altüst etmesi gibi, Künefe Hanım da bir tartışmanın veya ortamın yönünü tek bir tespitiyle tamamen değiştirebilir.">
+            <div class="image-box"><img src="https://images.steamusercontent.com/ugc/784109044270918687/160492FB651D725EEFEADCB054487C6013CC740E/" alt="Layla Hassan"></div>
+            <div class="card-body">
+                <span class="card-badge">SIRA // 02</span>
+                <div class="font-rank">PROJE KODU: LAYLA HASSAN</div>
+                <div class="font-name">Künefe Hanım</div>
+                <div class="sync-info-title">// KARAKTER EŞLEŞME ANALİZİ</div>
+                <div class="sync-info-text">Manipülatif ve stratejik zeka uyumu. Tıpkı Layla Hassan gibi ortamdaki açıkları ve hassas noktaları anında tespit edip dengeleri sarsabilme yeteneği.</div>
+                <div class="article-text">Düz çözümler üretmek yerine olayların arkasındaki gerilimi ve zayıf halkaları bulan, eleştirel gücü yüksek bir karakter yapısı...</div>
+                <div class="click-hint">// Detaylı Animus Analizini Aç</div>
+            </div>
+        </div>
+
+        <!-- SIRA 3: MINA (SHAO JUN) -->
+        <div class="news-card clickable-sync-card" 
+             data-name="Mina" data-order="3" data-arketip="Shao Jun"
+             data-hero="https://static.wikia.nocookie.net/assassinscreed/images/e/e4/Vengeance_China_%2810%29.jpg/revision/latest?cb=20150516235638"
+             data-quote='\"Geri döndüm, çünkü halkımın küllerinden yeni bir gelecek inşa etmeliyim.\"' data-badge="SIRA // 03"
+             data-lore="Ming Hanedanlığı döneminde Çin Kardeşliği'nin neredeyse tamamen yok edilmesinin ardından hayatta kalan son suikastçıdır. İtalya'ya seyahat edip efsanevi Ezio Auditore'den eğitim almıştır."
+             data-text="Eşleşen Karakter Analizi: Shao Jun Özellikleri & Mina Senkronu\n\nMing Hanedanlığı'nın son temsilcisi Shao Jun; çevik, girdiği kapalı kapıları zarafeti ve hırsıyla açabilen, yüksek enerjiye sahip ama asaletini asla kaybetmeyen bir karakterdir. Mina'nın girdiği her ortamın enerjisini canlandıran, grubun havasını belirleyen o doğal ve saygılı yapısı Shao Jun'un dinamizmi ile eşleşiyor.\n\nMina, efendiliğinden ödün vermeden insanları bir araya getirme, sessizliği bozma ve ortama samimi bir neşe katma konusunda ustadır. Shao Jun'un esnek ve etkileyici dövüş sanatı tarzı gibi, Mina da sosyal ilişkilerinde yapmacıklığa kaçmadan, doğal bir akıcılıkla insanların kalbini kazanır.">
+            <div class="image-box"><img src="https://preview.redd.it/ubisoft-had-an-opportunity-13-years-ago-to-bring-a-female-v0-wsidojgji7rd1.png?width=640&crop=smart&auto=webp&s=2113475744b81c351df1194141448da3e86ea8fe" alt="Shao Jun"></div>
+            <div class="card-body">
+                <span class="card-badge">SIRA // 03</span>
+                <div class="font-rank">PROJE KODU: SHAO JUN</div>
+                <div class="font-name">Mina</div>
+                <div class="sync-info-title">// KARAKTER EŞLEŞME ANALİZİ</div>
+                <div class="sync-info-text">Pozitif aura ve akıcı dinamizm uyumu. Tıpkı Shao Jun gibi girdiği ortama kendi enerjisini dayatmadan canlandıran saygılı neşe kaynağı profili.</div>
+                <div class="article-text">Gereksiz gerilimlerden uzak, topluluğu bir arada tutan, doğal esprileriyle insanları zorlamadan güldüren bağlayıcı bir karakter...</div>
+                <div class="click-hint">// Detaylı Animus Analizini Aç</div>
+            </div>
+        </div>
+
+        <!-- SIRA 4: GIZLİ KARAKTER VERİSİ -->
+        <div class="news-card inactive-card" id="secureCard" onclick="triggerSecurity()">
+            <div class="image-box"><img src="https://i.pinimg.com/236x/5b/ee/52/5bee52b4054a45dc4c58fdee412c4e3f.jpg" alt="Locked DNA"></div>
+            <div class="card-body">
+                <span class="card-badge">SIRA // 04</span>
+                <div class="font-rank">KORUMALI ÇEKİRDEK // GÜVENLİK KİLİDİ</div>
+                <div class="font-name" style="color: var(--animus-text-gray);">Gizli Karakter Verisi</div>
+                <div class="sync-info-title">// DNA SENKRONİZASYON DURUMU</div>
+                <div class="sync-info-text" style="color: var(--animus-red); font-weight: bold;">Herhangi bir bağlantıda bulunmadığı için dna senkronizasyonu yapılamıyor, : AKTİF DEĞİL :</div>
+                <div class="article-text">DİKKAT: Bu bölüme erişim yüksek düzey kriptografik güvenlik iznine tabidir. Giriş denemeleri Merkez Güvenlik Birimi tarafından kaydedilmektedir.</div>
+                <div class="click-hint" style="color: var(--animus-red);">// PROTOKOLÜ ÇALISTIRMAK İÇİN TIKLAYIN</div>
+            </div>
+        </div>
+
+        <!-- SIRA 5: İREM (KASSANDRA) -->
+        <div class="news-card clickable-sync-card" 
+             data-name="İrem" data-order="5" data-arketip="Kassandra"
+             data-hero="https://static0.polygonimages.com/wordpress/wp-content/uploads/chorus/uploads/chorus_asset/file/12883947/Screen_Shot_2018_09_10_at_12.07.18_PM.png?w=1600&h=900&fit=crop"
+             data-quote='\"Kaderimi tanrılar yazmadı, onu her gün bu mızrakla ben şekillendiriyorum.\"' data-badge="SIRA // 05"
+             data-lore="Peloponez Savaşı döneminde Antik Yunanistan'da yaşamış efsanevi bir paralı askerdir (Misthios). Kral Leonidas'ın soyundan gelen Kassandra, insanlık tarihinin gölgedeki koruyucularından biri olmuştur."
+             data-text="Eşleşen Karakter Analizi: Kassandra Özellikleri & İrem Senkronu\n\nAntik Yunan'ın efsanevi paralı askeri (Misthios) Kassandra; zamana meydan okuyan, dışarıdan son derece cool, mesafeli ve bağımsız, ama iç dünyasında devasa bir asalet ve sarsılmaz bir özgüven taşıyan bir karakterdir. İrem'in girdiği ortamlarda kendini kanıtlamak için bağırmayan, sadece duruşuyla o tarihi kulelerin heybetini ve gizemini anımsatan yapısı Kassandra ile tam senkron yakalıyor.\n\nİrem kalabalıklara uymaktansa kendi çizgilerini çizmeyi sever. Kassandra'nın Ege adalarında tek başına kendi kaderini yazması gibi, İrem de hayatı kendi kurallarına göre yaşar. Zarif ama bir o kadar da bükülmez bir karaktere sahiptir.">
+            <div class="image-box"><img src="https://sm.ign.com/ign_tr/screenshot/default/kassandra-kartal_43eg.jpg" alt="Kassandra"></div>
+            <div class="card-body">
+                <span class="card-badge">SIRA // 05</span>
+                <div class="font-rank">PROJE KODU: KASSANDRA</div>
+                <div class="font-name">İrem</div>
+                <div class="sync-info-title">// KARAKTER EŞLEŞME ANALİZİ</div>
+                <div class="sync-info-text">Asalet, mesafe ve sarsılmaz özgüven uyumu. Kassandra gibi tarihi yapılar kadar dayanıklı, gereksiz gürültüden uzak bağımsız bir karakter bütünlüğü.</div>
+                <div class="article-text">Kendini kanıtlamak için ekstra çaba sarf etmeyen, gizemli ve bir o kadar da etkileyici duruşuyla girdiği ortamda fark yaratan asil bir profil...</div>
+                <div class="click-hint">// Detaylı Animus Analizini Aç</div>
+            </div>
+        </div>
+
+        <!-- SIRA 6: ENES DUMRUL (JACOB FRYE) -->
+        <div class="news-card clickable-sync-card" 
+             data-name="Enes Dumrul" data-order="6" data-arketip="Jacob Frye"
+             data-hero="https://i.pinimg.com/originals/65/7e/2c/657e2cc05b5dac0073ff9bffc018229e.png"
+             data-quote='\"Bir planımız mı var? Harika, o zaman hemen gidip bir şeyler patlatalım!\"' data-badge="SIRA // 06"
+             data-lore="Viktorya dönemi Londra'sında endüstriyel devrimin kalbindeyken savaşan hırslı bir İngiliz suikastçıdır. Sokak çetelerini arkasına alarak Londra'yı Tapınakçıların sömürüsünden kurtarmıştır."
+             data-text="Eşleşen Karakter Analizi: Jacob Frye Özellikleri & Enes Dumrul Senkronu\n\nJacob Frye, Victoria dönemi Londra'sının sokaklarını avucunun içi gibi bilen, fiziksel güce, sokak zekasına, gözü pek bir cesarete ve kurallarla dalga geçen bir mizah anlayışına sahip dinamik bir suikastçıdır. Enes Dumrul'un pratik hayatta kalma becerileri ve zorluklar karşısında asla sinmeyen, enerjik karakteri Jacob ile %100 senkronize oluyor.\n\nEnes, plan yapıp saatlerce düşünmek yerine doğrudan aksiyona geçmeyi, sorunlerin üzerine yürümeyi tercih eder. Jacob gibi o da hayatın getirdiği ağır yükleri dahi kendine has bir dikbaşlılıkla karşılar, esneklik gösterir ama asla kırılmaz. Sokakların kurallarına hakim, samimi, eğlenceli bir gücü temsil eder.">
+            <div class="image-box"><img src="https://wallpapers.com/images/featured/jacob-frye-5mfnsjpoq4mpeaiy.jpg" alt="Jacob Frye"></div>
+            <div class="card-body">
+                <span class="card-badge">SIRA // 06</span>
+                <div class="font-rank">PROJE KODU: JACOB FRYE</div>
+                <div class="font-name">Enes Dumrul</div>
+                <div class="sync-info-title">// KARAKTER EŞLEŞME ANALİZİ</div>
+                <div class="sync-info-text">Sokak zekası ve pratik aksiyon uyumu. Tıpkı Jacob Frye gibi kurallara takılmadan, doğrudan çözüme odaklanan, zorluklarla dalga geçebilen cesur yapı.</div>
+                <div class="article-text">Fiziksel ve zihinsel olarak dayanıklı, teoride boğulmak yerine pratikte harikalar yaratan, ekibe gözü peklik aşılayan sarsılmaz bir enerji...</div>
+                <div class="click-hint">// Detaylı Animus Analizini Aç</div>
+            </div>
+        </div>
+
+        <!-- SIRA 7: GÜL BAHAR (ELISE DE LA SERRE) -->
+        <div class="news-card clickable-sync-card" 
+             data-name="Gül Bahar" data-order="7" data-arketip="Élise de la Serre"
+             data-hero="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/5fd8dc5c-1e67-43c4-b2af-8c25584552e2/d98125s-8a15c82f-2c65-4046-86ce-5f48043faca5.jpg/v1/fill/w_1600,h_900,q_75,strp/elise_de_la_serre___assassin_s_creed_unity_by_juanmawl_d98125s-fullview.jpg?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9OTAwIiwicGF0aCI6Ii9mLzVmZDhkYzVjLTFlNjctNDNjNC1iMmFmLThjMjU1ODQ1NTJlMi9kOTgxMjVzLThhMTVjODJmLTJjNjUtNDA0Ni04NmNlLTVmNDgwNDNmYWNhNS5qcGciLCJ3aWR0aCI6Ijw9MTYwMCJ9XV0sImF1ZCI6WyJ1cm46c2VydmljZTppbWFnZS5vcGVyYXRpb25zIl19.0aO8RIHDRpk7EJjVR8L0MJRgPEOPbJvp9V918pPCt0s"
+             data-quote='\"İntikam ya da adalet... Sonunda ikisi de aynı kapıya çıkar, sadece yürümeyi seçtiğin yol farklıdır.\"' data-badge="SIRA // 07"
+             data-lore="Fransız Devrimi sırasında yaşamış, aristokrat bir Tapınakçı (Templar) asilzadesidir. Çocukluk aşkı olan Suikastçı Arno Dorian ile birlikte iki ezeli düşman örgüt arasında barış köprüsü kurmaya çalışmıştır."
+             data-text="Eşleşen Karakter Analizi: Élise de la Serre Özellikleri & Gül Bahar Senkronu\n\nÉlise de la Serre, bir Tapınakçı (Templar) asilzadesi olmasına rağmen içindeki saf adalet duygusunu, nezaketini ve duruşunu asla bozmayan, gürültü yapmadan derinden ve etkili hareket eden asil bir karakterdir. Gül Bahar'ın gürültülü dünyada dikkat çekmek için uğraşmayan, huzuru ve temiz kalpliliği seçen yapısı Élise'in bu asil ruhuyla senkronizedir.\n\nGül Bahar, gereksiz tartışmalardan kaçınır, insanları yargılamadan anlamaya çalışır. Tıpkı Élise'in Arno ile olan ilişkisinde tüm kaosun ortasında sükunetini korumayı başarması gibi, Gül Bahar da çevresine huzur saçar.">
+            <div class="image-box"><img src="https://assets.mycast.io/characters/elise-de-la-serre-281513-normal.jpg" alt="Elise de la Serre"></div>
+            <div class="card-body">
+                <span class="card-badge">SIRA // 07</span>
+                <div class="font-rank">PROJE KODU: ÉLISE DE LA SERRE</div>
+                <div class="font-name">Gül Bahar</div>
+                <div class="sync-info-title">// KARAKTER EŞLEŞME ANALİZİ</div>
+                <div class="sync-info-text">Nezaket, temiz kalp ve sükunet uyumu. Tıpkı Élise gibi hırsların ve kavgaların ortasında içindeki iyiliği koruyan asil duruş entegrasyonu.</div>
+                <div class="article-text">Olayların merkezinde değil kenarında durup huzuru gözleyen, kimseyi kırmamak için özen gösteren, nezaketiyle saygı kazanan temiz bir karakter...</div>
+                <div class="click-hint">// Detaylı Animus Analizini Aç</div>
+            </div>
+        </div>
+
+        <!-- SIRA 8: MUSTAFA (ARNO VICTOR DORIAN) -->
+        <div class="news-card clickable-sync-card" 
+             data-name="Mustafa" data-order="8" data-arketip="Arno Victor Dorian"
+             data-hero="https://img.goodfon.com/original/1920x1080/3/58/assassin-s-creed-arno-victor.jpg"
+             data-quote='\"Tarih bize ne yapacağımızı söylemez. Sadece geçmişin hatalarını gösterir.\"' data-badge="SIRA // 08"
+             data-lore="18. yüzyıl Paris'inde, Fransız İhtilali'nin kanlı kaosunda dövüşen elit bir Fransız suikastçıdır. Keskin taktiksel zekası, kriz anlarında inisiyatif alabilen kararlı yapısı olan stratejik bir dehadır."
+             data-text="Eşleşen Karakter Analizi: Arno Victor Dorian Özellikleri & Mustafa Senkronu\n\nArno Victor Dorian, keskin bir taktiksel zekaya, fevri ama kararlı bir duruşa ve zor anlarda liderliği bir unvan olarak değil, hayatta kalma profesyoneli olarak sırtlayan bir yapıya sahiptir. Mustafa'nın doğal liderlik, cesaret ve inisiyatif alma özellikleri Arno'nun bu yapısıyla kusursuz bir hibrit veri oluşturuyor.\n\nMustafa, bir toplulukta düzeni korumayı, dağınıklık varsa anında müdahale edip toparlamayı kendine görev edinir. Tıpkı Fransız İhtilali'nin kaos ortamında kendi yolunu çizip ekibini yönlendiren Arno gibi, Mustafa da kriz anlarında uzun uzun beklemek yerine hızlıca risk alır ve kontrolü eline geçirir.">
+            <div class="image-box"><img src="https://oyster.ignimgs.com/mediawiki/apis.ign.com/assassins-creed-5/d/d3/ACUnityArno-1.jpg" alt="Arno Dorian"></div>
+            <div class="card-body">
+                <span class="card-badge">SIRA // 08</span>
+                <div class="font-rank">PROJE KODU: ARNO VICTOR DORIAN</div>
+                <div class="font-name">Mustafa</div>
+                <div class="sync-info-title">// KARAKTER EŞLEŞME ANALİZİ</div>
+                <div class="sync-info-text">Doğal liderlik ve taktik komuta bütünleşmesi. Tıpkı Arno gibi kaos ortamlarında inisiyatif alıp kontrolü sağlayan kriz yöneticisi refleksi.</div>
+                <div class="article-text">Risk almaktan çekinmeyen, topluluğun yönünü belirleyen, ses yükseltmeden otorite kurabilen operasyonel disiplini yüksek bir liderlik...</div>
+                <div class="click-hint">// Detaylı Animus Analizini Aç</div>
+            </div>
+        </div>
+
+        <!-- SIRA 9: ABDULLAH (CONNOR KENWAY) -->
+        <div class="news-card clickable-sync-card" 
+             data-name="Apdullah" data-order="9" data-arketip="Connor Kenway (Ratonhnhaké:ton)"
+             data-hero="https://cdnb.artstation.com/p/assets/images/images/034/105/775/large/guner-bolukbasi-connor5.jpg?1611413988"
+             data-quote='\"Herkes özgür olana kadar mücadelem bitmeyecek.\"' data-badge="SIRA // 09"
+             data-lore="Amerikan Devrimi döneminde kolonilerde savaşmış yarı Kızılderili yarı İngiliz kökenli bir suikastçıdır. Kendi halkının özgürlüğü ve saf adalet fikri uğruna devasa bir idealizmle çarpışmıştır."
+             data-text="Eşleşen Karakter Analizi: Connor Kenway Özellikleri & Apdullah Senkronu\n\nConnor Kenway, Amerikan Devrimi'nin göbeğinde, hiçbir politik güce tam olarak güvenmeyen, sadece doğanın ve kendi saf adalet algısının peşinden giden, bağımsızlığına aşırı düşkün bir savaşçıdır. Apdullah'ın büyük meseleleri düşünme, kalıplara sığmama ve kendi özgün fikrini arama çabası Connor ile birebir örtüşüyor.\n\nApdullah, dayatılan hazır fikirleri kabul etmek yerine 'neden' sorusunu sormayı seçer. Tıpkı Connor'ın beyaz adamların dünyasında kendi halkının hakkını araması gibi, Apdullah da entelektüel anlamda kendi özgür yolunu çizmeye çalışır.">
+            <div class="image-box"><img src="https://www.outoflives.net/wp-content/uploads/2020/08/Why-Connor-is-One-of-Assassins-Creeds-Best-Protagonists.jpg" alt="Connor Kenway"></div>
+            <div class="card-body">
+                <span class="card-badge">SIRA // 09</span>
+                <div class="font-rank">PROJE KODU: CONNOR KENWAY</div>
+                <div class="font-name">Apdullah</div>
+                <div class="sync-info-title">// KARAKTER EŞLEŞME ANALİZİ</div>
+                <div class="sync-info-text">İdealizm ve bağımsız sorgulama uyumu. Tıpkı Connor gibi sıradan kalıpları reddeden, büyük soruların ve fikirlerin arkasındaki gerçeği arayan araştırma hırsı.</div>
+                <div class="article-text">Meselelere kafa yoran, öğrenme isteği ve merakı hiç bitmeyen, kendi doğrularını inşa etmek için sürekli gözlem yapan sorgulayıcı karakter...</div>
+                <div class="click-hint">// Detaylı Animus Analizini Aç</div>
+            </div>
+        </div>
+
+        <!-- SIRA 10: ALİ IBN LAHAD (ALTAIR IBN-LA'AHAD) -->
+        <div class="news-card clickable-sync-card" 
+             data-name="Ali ibn-La'Ahad" data-order="10" data-arketip="Altaïr Ibn-La'Ahad"
+             data-hero="https://c4.wallpaperflare.com/wallpaper/199/903/612/assassin-s-creed-altair-ibn-la-ahad-video-games-wallpaper-preview.jpg"
+             data-quote='\"Hiçbir şey doğru değildir, her şeye izin verilmiştir.\"' data-badge="SIRA // 10"
+             data-lore="12. yüzyıl Kutsal Topraklar'ında yaşamış, suikastçı felsefesini baştan aşağı kurallarla yeniden yazan en kadim Efsanevi Master Assassin'dir. Mutlak bir soğukkanlılığa ve derin bir gözlem gücüne sahiptir."
+             data-text="Eşleşen Karakter Analizi: Altaïr Ibn-La'Ahad Özellikleri & Ali ibn-La'Ahad Senkronu\n\nAltaïr, Suikastçı Kardeşliği'nin kurallarını yeniden yazan, mutlak soğukkanlılığa, derin bir gözlem yeteneğine ve yüksek bir özgüvene sahip en kadim Master Assassin'dir. Ali ibn-La'Ahad profili, girdiği ortamın havasını anında değiştiren, şikayet etmek yerine doğrudan analitik çözüme odaklanan bu efsanevi karakterle tam bir DNA uyumu yakalıyor.\n\nAli'nin en güçlü tarafı, çevresindeki karmaşayı sadece izlemekle kalmayıp, herkesin sustuğu ya da tıkandığı anlarda doğru hamleyi planlamasıdır. Tıpkı Altaïr'ın Masyaf'ı küllerinden doğurduğu gibi, Ali de topluluk içerisinde doğal bir güven merkezi oluşturur. Kelimeleri israf etmez, eylemleriyle konuşur.">
+            <div class="image-box"><img src="https://www.misternoob.com/wp-content/uploads/2020/04/A1-1024x640.jpg" alt="Altair"></div>
+            <div class="card-body">
+                <span class="card-badge">SIRA // 10</span>
+                <div class="font-rank">PROJE KODU: ALTAÏR IBN-LA'AHAD</div>
+                <div class="font-name">Ali ibn-La'Ahad</div>
+                <div class="sync-info-title">// KARAKTER EŞLEŞME ANALİZİ</div>
+                <div class="sync-info-text">En yüksek seviye Master Assassin uyumu. Altaïr'ın kuralları yıkan vizyoner zekasıyla birleşen, problem çözme odaklı, yüksek özgüvenli ve tam güven veren mutlak liderlik kodu.</div>
+                <div class="article-text">Bulunduğu ortamın aurasını tek bir kararla değiştirebilen, sarsılmaz, şikayete yer bırakmayan ve operasyonun nihai tamamlayıcısı olan en kıdemli profil...</div>
+                <div class="click-hint">// Detaylı Animus Analizini Aç</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- PAROLA GÜVENLİK MODALI -->
+    <div class="modal-overlay" id="securityModal" onclick="closeSecurity(event)">
+        <div class="modal-box" onclick="event.stopPropagation()" style="max-width: 600px; border-color: var(--animus-red);">
+            <button class="close-modal-btn" onclick="closeSecurity(null)">&times;</button>
+            <div style="padding: 2.5rem;">
+                <div class="security-threat-box">
+                    <div class="threat-title">! VERİ TABANI GÜVENLİK PROTOKOLÜ DEVREYE GİRDİ !</div>
+                    <div class="threat-desc">KİŞİYE AİT BİLGİLER İHLAL EDİLİRSE MADDE 134 UYGULANILACAK VE DENEK ÖLDÜRÜLECEK.</div>
+                </div>
+                <div class="crypto-input-group">
+                    <label style="font-family: 'Orbitron', sans-serif; font-size: 0.85rem; font-weight: bold; color: var(--animus-text-light);">ŞİFREYİ GİRİN:</label>
+                    <input type="password" id="cryptoPassword" class="crypto-input" placeholder="••••">
+                    <button class="crypto-submit-btn" onclick="verifyPassword()">ERİŞİM İZNİ TALEBİ</button>
+                    <div id="errorCode" style="font-family:'Orbitron'; font-size:0.75rem; color:var(--animus-red); margin-top:0.8rem; display:none; font-weight:bold;">// HATA: YETKİSİZ ERİŞİM DENEMESİ!</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ANİMUS İÇERİK MODALI -->
+    <div class="modal-overlay" id="syncModal" onclick="closeSync(event)">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <button class="close-modal-btn" onclick="closeSync(null)">&times;</button>
+            <div class="modal-character-hero"><img id="modalHeroImg" src="" alt="Animus Render"></div>
+            <div class="modal-quote-container">
+                <div class="modal-quote-title">GENETİK BELLEK MOTTO VERİSİ</div>
+                <div class="modal-quote-text" id="modalQuote"></div>
+            </div>
+            <div class="modal-content-split">
+                <div class="modal-sidebar-info">
+                    <div class="modal-title-sync">// VERİ SEKTÖRÜ</div>
+                    <div class="modal-badge-slot" id="modalBadge">SIRA // XX</div>
+                    <div class="modal-character-profile-name">Kullanıcı Kimliği</div>
+                    <div class="modal-character-profile-val" id="modalCharacterName" style="color: var(--animus-blue);">Ekip Üyesi</div>
+                    <div class="modal-character-profile-name">DNA Arketip Segmenti</div>
+                    <div class="modal-character-profile-val" id="modalArketip">Karakter Tipi</div>
+                    <div class="lore-container">
+                        <div class="lore-title">// Tarihsel Arşiv Verisi</div>
+                        <div class="lore-text" id="modalLore">Yükleniyor...</div>
+                    </div>
+                    <div class="secure-message-container" id="secureMessageWrapper" onclick="unlockSecretMessage()">
+                        <div class="secure-msg-title" id="secureMsgHeader">// ŞİFRELİ KULLANICI İLETİSİ</div>
+                        <div class="secure-msg-body" id="secureMsgStatus">Yükleniyor...</div>
+                    </div>
+                </div>
+                <div class="modal-main-data">
+                    <div class="modal-title-sync">// ANIDATA CORE REPORT</div>
+                    <div class="modal-body-text" id="modalMainText"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentActiveOrder = 0;
+        let isDecryptedMap = { 1: false, 4: false, 7: false, 8: false };
+        const MSG_DECRYPT_PASSWORD = "1907";
+
+        /* ========================================================================= */
+        /* 🕹️ SES TETİKLEME FONKSİYONLARI                                             */
+        /* Kullanıcı sayfaya tıkladığında veya kart açtığında sesleri kontrol eder.   */
+        /* ========================================================================= */
+        document.body.addEventListener('click', function() {
+            const bgMusic = document.getElementById('animusBgMusic');
+            if (bgMusic && bgMusic.paused) {
+                bgMusic.volume = 0.3; // Arka plan müzik ses seviyesi (%30)
+                bgMusic.play().catch(e => console.log("Müzik otomatik oynatma engeline takıldı."));
+            }
+        }, { once: false });
+
+        document.querySelectorAll('.clickable-sync-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const name = this.getAttribute('data-name');
+                const arketip = this.getAttribute('data-arketip');
+                const heroImgUrl = this.getAttribute('data-hero');
+                const quoteText = this.getAttribute('data-quote');
+                const badgeText = this.getAttribute('data-badge');
+                const mainText = this.getAttribute('data-text');
+                const loreText = this.getAttribute('data-lore');
+                const order = parseInt(this.getAttribute('data-order'));
+                
+                currentActiveOrder = order;
+                openSync(name, arketip, heroImgUrl, mainText, quoteText, badgeText, loreText, order);
+            });
+        });
+
+        function openSync(name, arketip, heroImgUrl, mainText, quoteText, badgeText, loreText, order) {
+            playSyncSound(); // Kart tıklandığında ses efektini çalar
+            document.getElementById('modalCharacterName').innerText = name;
+            document.getElementById('modalArketip').innerText = arketip;
+            document.getElementById('modalHeroImg').src = heroImgUrl;
+            document.getElementById('modalQuote').innerText = quoteText.replace(/\\"/g, '"'); 
+            document.getElementById('modalBadge').innerText = badgeText;
+            document.getElementById('modalMainText').innerText = mainText;
+            document.getElementById('modalLore').innerText = loreText;
+            
+            const headerBox = document.getElementById('secureMsgHeader');
+            const statusBox = document.getElementById('secureMsgStatus');
+            headerBox.innerText = "// ŞİFRELİ KULLANICI İLETİSİ";
+            headerBox.style.color = "var(--animus-red)";
+            statusBox.style.color = "#e74c3c";
+
+            if (order === 1) { if (isDecryptedMap[1]) { showPoncikMessage(); } else { statusBox.className = "secure-msg-body"; statusBox.innerText = "! BİR ANİMUS KULLANICISINDAN İLETİ GÖNDERİLDİ ŞİFRE GEREKLİ !"; } }
+            else if (order === 4) { if (isDecryptedMap[4]) { showSelimMessage(); } else { statusBox.className = "secure-msg-body"; statusBox.innerText = "! BİR ANİMUS KULLANICISINDAN İLETİ GÖNDERİLDİ ŞİFRE GEREKLİ !"; } }
+            else if (order === 7) { if (isDecryptedMap[7]) { showGulBaharMessage(); } else { statusBox.className = "secure-msg-body"; statusBox.innerText = "! BİR ANİMUS KULLANICISINDAN İLETİ GÖNDERİLDİ ŞİFRE GEREKLİ !"; } }
+            else if (order === 8) { if (isDecryptedMap[8]) { showMustafaMessage(); } else { statusBox.className = "secure-msg-body"; statusBox.innerText = "! BİR ANİMUS KULLANICISINDAN İLETİ GÖNDERİLDİ ŞİFRE GEREKLİ !"; } }
+            else if (order === 10) { 
+                headerBox.innerText = "// GENEL GÖRÜŞLER ARCHIVE"; headerBox.style.color = "var(--animus-blue)";
+                statusBox.className = "secure-msg-body secure-msg-decrypted"; statusBox.style.color = "var(--animus-text-light)";
+                statusBox.innerHTML = `Sen bence genel insanlarla iyi anlaşan birisisin ve çevreye karşı kibarsın ama bazen de istediğin şeylerin olmasını istiyon bence.`;
+            } else { statusBox.className = "secure-msg-body"; statusBox.style.color = "var(--animus-text-gray)"; statusBox.innerText = "// İLETİ: Bu segment için bırakılmış şifreli mesaj bulunmamaktadır."; }
+
+            document.getElementById('syncModal').style.display = 'flex';
+        }
+
+        function unlockSecretMessage() {
+            if (currentActiveOrder === 10 || ![1,4,7,8].includes(currentActiveOrder) || isDecryptedMap[currentActiveOrder]) return; 
+            const passInput = prompt("// ANIMUS KRİPTOLOJİ GİRİŞİ\nLütfen bu veri bloğunu çözmek için şifreyi giriniz:");
+            if (passInput === MSG_DECRYPT_PASSWORD) {
+                isDecryptedMap[currentActiveOrder] = true;
+                if (currentActiveOrder === 1) showPoncikMessage();
+                if (currentActiveOrder === 4) showSelimMessage();
+                if (currentActiveOrder === 7) showGulBaharMessage();
+                if (currentActiveOrder === 8) showMustafaMessage();
+            } else if (passInput !== null) { alert("// ANIDATA VERİ BOZULMASI: Yanlış şifreleme anahtarı!"); }
+        }
+
+        function showPoncikMessage() { document.getElementById('secureMsgStatus').className = "secure-msg-body secure-msg-decrypted"; document.getElementById('secureMsgStatus').innerHTML = `<div class="secure-msg-item">Bazı geri bildirimlerde, grup içerisinde yapılan şakalaşmaların ve takılmaların zaman zaman dozunu aşabildiği yönünde görüşler bulunmaktadır.\nMizah ve samimiyet grubun önemli bir parçasıdır; ancak bazı sözler niyet edilenden farklı anlaşılabilir ve karşı tarafta gereğinden fazla eleştirilmiş hissi oluşturabilir.</div>`; }
+        function showSelimMessage() { document.getElementById('secureMsgStatus').className = "secure-msg-body secure-msg-decrypted"; document.getElementById('secureMsgStatus').innerHTML = `<div class="secure-msg-item">Geri bildirim analizi: Selim'in adalete ve kurallara aşırı bağlı yapısı, bazen çevresindeki esnek durumlara karşı tolerans eşiğini düşürebilir.\nBireysel Görüş: Bir toplulukta veya ortamda düzeni sağlama çabası takdir edilse de, anlık çıkışlar veya sert tepkiler hırslı bir görünüme yol açabilir. Çöl fırtınası gibi esmek yerine sakinliği korumak adalet vizyonunu daha dengeli kılacaktır.</div>`; }
+        function showGulBaharMessage() { document.getElementById('secureMsgStatus').className = "secure-msg-body secure-msg-decrypted"; document.getElementById('secureMsgStatus').innerHTML = `<div class="secure-msg-item">Ben Connor Kenway konuşurken fazlasıyla dikkat çektiğini söylüyorum, sırf gıcıklık olsun diye bu mesajı sana atıyorum jgcshcajdchjachj.\n<span class="secure-msg-date">Dönem: 29 Haziran 1775</span></div><div class="secure-msg-item">Genellikle sohbete katılmasa da bireysel görüşüm olarak çok konuşuyor - anonim</div>`; }
+        function showMustafaMessage() { document.getElementById('secureMsgStatus').className = "secure-msg-body secure-msg-decrypted"; document.getElementById('secureMsgStatus').innerHTML = `<div class="secure-msg-item">Viktorya Dönemi\n\n:| Grupta zaman zaman paylaşılan bazı içeriklerin kadınları yalnızca dış görünüşleri üzerinden değerlendiren bir bakış açısını normalleştirdiğini düşünüyorum.\n<span class="secure-msg-date">Dönem: 20 Haziran 1837</span></div><div class="secure-msg-item">Bazı geri bildirimlerde, grup içerisindeki tartışmaların veya şakalaşmaların zaman zaman gereğinden fazla büyüyebildiği yönünde görüşler bulunmaktadır.</div>`; }
+
+        function closeSync(event) { document.getElementById('syncModal').style.display = 'none'; }
+        const SECRET_KEY = "1234"; 
+
+        function triggerSecurity() {
+            document.getElementById('cryptoPassword').value = "";
+            document.getElementById('errorCode').style.display = 'none';
+            document.getElementById('securityModal').style.display = 'flex';
+        }
+        function closeSecurity(event) { document.getElementById('securityModal').style.display = 'none'; }
+
+        function verifyPassword() {
+            const inputVal = document.getElementById('cryptoPassword').value;
+            if(inputVal === SECRET_KEY) {
+                document.getElementById('securityModal').style.display = 'none';
+                currentActiveOrder = 4;
+                openSync("Selim", "Bayek of Siwa", "https://images.unsplash.com/photo-1503174971373-b1f69850bded?q=80&w=800","Eşleşen Karakter Analizi: Bayek of Siwa Özellikleri & Selim Senkronu\n\nBayek, Kardeşlik'in ilk temellerini atan, koruyucu, adalete inanılmaz derecede bağlı, derin bir içsel güce sahip ama haksızlık karşısında çöl fırtınası gibi gürleyen bir savaşçıdır.", '"Ben bir Medjayiyim. Korunmasız olanların gölgesiyim."', "SIRA // 04 [DEŞİFRE EDİLDİ]", "Antik Mısır'ın Ptolemaios Krallığı döneminde yaşamış, firavunun elit koruyucu birliği olan Medjay'lerin son temsilcisidir.", 4);
+            } else { const err = document.getElementById('errorCode'); err.style.display = 'block'; }
+        }
+
+        /* Tıklama efektini tetikleyen ana JavaScript fonksiyonu */
+        function playSyncSound() {
+            const audio = document.getElementById('syncAudio');
+            if (audio) { audio.currentTime = 0; audio.play().catch(e => console.log("Ses efekti oynatılamadı.")); }
+        }
+
+        document.getElementById('cryptoPassword').addEventListener('keypress', function(e) { if (e.key === 'Enter') { verifyPassword(); } });
+        document.addEventListener('keydown', function(e) { if (e.key === 'Escape') { closeSync(null); closeSecurity(null); } });
+    </script>
+</body>
+</html>
